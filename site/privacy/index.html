@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="How Don’t Let YouTube Track You handles local history, optional sync, and Pro Sync billing, and how to delete your data.">
+  <meta name="theme-color" content="#eef3fa">
+  <title>Privacy policy — Don’t Let YouTube Track You</title>
+  <link rel="icon" href="../assets/icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="site-header wrap">
+    <a class="brand" href="../">
+      <img src="../assets/icon.svg" width="36" height="36" alt="">
+      <span>Don’t Let YouTube Track You</span>
+    </a>
+    <nav aria-label="Main">
+      <a href="../#features">Features</a>
+      <a href="./" aria-current="page">Privacy</a>
+    </nav>
+  </header>
+
+  <main id="main" class="policy wrap">
+    <header class="policy-intro">
+      <p class="hero-note">Last updated <time datetime="2026-12-18">December 18, 2026</time></p>
+      <h1>Privacy policy</h1>
+      <p class="lede">Your YouTube history stays in your browser unless you enable sync. If you do, some details are encrypted before upload and others remain readable.</p>
+      <p>This policy covers the Don’t Let YouTube Track You extension and this website, maintained by Lynicis. The extension does not use analytics, sell browsing history, or use it for advertising. It does not block YouTube tracking.</p>
+    </header>
+
+    <div class="policy-layout">
+      <nav class="policy-index" aria-label="On this page">
+        <ul>
+          <li><a href="#local">Local history</a></li>
+          <li><a href="#sync">Optional sync</a></li>
+          <li><a href="#controls">Retention and deletion</a></li>
+          <li><a href="#pro">Pro Sync billing</a></li>
+          <li><a href="#website">This website</a></li>
+          <li><a href="#contact">Contact</a></li>
+        </ul>
+      </nav>
+      <div class="policy-details">
+        <section aria-labelledby="local">
+          <h2 id="local">Local history</h2>
+          <p>The extension reads the YouTube pages you open after installation to give you a searchable history. It does not record visits to other sites or read your Google account history.</p>
+          <p>Each entry can include the page URL and title, page type, video ID, channel name and ID, search query, thumbnail URL, visit time, and time spent on the page. The extension stores history, preferences, and a generated device ID in a database in your browser. It can request thumbnail images from YouTube’s image servers when you view history.</p>
+          <p>JSON and CSV exports are unencrypted local files. The extension reads a JSON file only if you choose to import it. Imported entries become part of your history and can be uploaded if you enable sync.</p>
+        </section>
+
+        <section aria-labelledby="sync">
+          <h2 id="sync">Optional sync</h2>
+          <p>Creating or joining a group sends history and device information to <a href="https://supabase.com/privacy">Supabase</a> so paired devices can share their history. Sync is off until you create or join a group.</p>
+          <ul>
+            <li><strong>Encrypted before upload:</strong> page URLs, titles, channel names and IDs, search queries, and thumbnail URLs. The extension uses AES-256-GCM with a key derived from your six-character pairing code. It does not upload the derived key or send the video ID as a separate field.</li>
+            <li><strong>Not encrypted by the extension:</strong> page types, visit times and durations, upload times, and record, device, and group IDs. Supabase also stores pairing codes, device names, last-seen times, and a registration secret used to verify device ownership.</li>
+          </ul>
+          <p class="policy-callout"><strong>Sync is not fully private.</strong> People outside your group can read the stored encrypted history rows, unencrypted visit metadata, and device records. Anyone with your pairing code can decrypt your synced history. The backend stores the code, so this does not protect your history from someone who obtains it through backend access. Leave sync off if you want your history to stay on your device.</p>
+        </section>
+
+        <section aria-labelledby="controls">
+          <h2 id="controls">Retention and deletion</h2>
+          <p><strong>On this device:</strong> Settings lets you choose how long to keep history. The default is 90 days. Use <strong>Settings → Clear All History</strong> to remove all local entries.</p>
+          <p><strong>In a sync group:</strong> Your local retention setting does not automatically delete uploads. While still paired, use <strong>Clear All History</strong> on the device that uploaded the entries to also remove its uploaded rows. This does not erase copies already downloaded to other devices, or rows uploaded by other devices. Clearing history does not delete device registrations or pairing codes.</p>
+          <p><strong>To stop syncing:</strong> Open <strong>Devices → Leave Group</strong>. Leaving or uninstalling does not delete history already uploaded to Supabase. Clear history before leaving or uninstalling if you want to remove that device’s uploads. You must delete any exported files separately.</p>
+        </section>
+
+        <section aria-labelledby="pro">
+          <h2 id="pro">Pro Sync billing</h2>
+          <p><a href="https://polar.sh/legal/privacy-policy">Polar</a> handles checkout and payment information. The extension does not receive your payment card details. If you activate Pro Sync, the extension stores your license key, activation ID, status, and validation and expiry dates locally. It sends license details to Polar for activation, validation, and deactivation. An activation can include a label derived from your device ID.</p>
+          <p>When you use a paid license to join a sync group, the Supabase backend receives your key and activation ID and uses them to verify your entitlement with Polar. It does not send browsing history to Polar.</p>
+        </section>
+
+        <section aria-labelledby="website">
+          <h2 id="website">This website</h2>
+          <p>This site does not use analytics, tracking cookies, or embedded third-party content. <a href="https://www.cloudflare.com/privacypolicy/">Cloudflare</a> hosts the site and may process IP addresses and other request information to deliver and protect it. The browser stores and other sites linked from here have their own privacy policies.</p>
+        </section>
+
+        <section aria-labelledby="contact">
+          <h2 id="contact">Contact</h2>
+          <p>For privacy questions or requests about access, correction, or deletion, email Lynicis at <a href="mailto:me@lynicis.dev">me@lynicis.dev</a>. Please don’t include your pairing code, license key, or exported history in your first message.</p>
+          <p>If this policy changes, we’ll post the updated version and date here.</p>
+        </section>
+      </div>
+    </div>
+  </main>
+
+  <footer class="site-footer wrap">
+    <p>Don’t Let YouTube Track You is an independent project by Lynicis. It is not affiliated with YouTube or Google.</p>
+    <nav aria-label="Footer">
+      <a href="https://github.com/lynicis/dont-let-youtube-track-you">Source code</a>
+      <a href="../">Extension home</a>
+    </nav>
+  </footer>
+</body>
+</html>

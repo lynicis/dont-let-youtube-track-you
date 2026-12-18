@@ -83,6 +83,12 @@ Free sync doesn't require Polar server configuration. For Pro Sync, set `POLAR_O
 
 On an existing backend, deploy the updated `join-pro-sync` first, then `setup-schema`, and apply any pending migrations before releasing the extension. Verify PostgREST has refreshed its schema cache and can resolve the new `p_device_secret` pairing RPC argument. Existing pairings keep syncing; installations without a device proof can register a new device ID but cannot update an old registration. Versions v1.3.4 and earlier still need the update for new pairing and remote deletion after the policy cutover.
 
+## Website
+
+The landing page and privacy policy live in [`site/`](site/). To preview them, run `python3 -m http.server 8000 --directory site` and open `http://localhost:8000/` or `http://localhost:8000/privacy/`.
+
+To publish to Cloudflare Pages, authenticate with Wrangler and run `bunx wrangler pages deploy site --project-name dont-let-youtube-track-you --branch master`. Only `site/` is uploaded.
+
 ## Contributing
 
 [Report a bug or request a feature](https://github.com/lynicis/dont-let-youtube-track-you/issues). Pull requests are welcome. The storage and sync formats may change before 2.0, so export a JSON backup before upgrading.

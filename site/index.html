@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Keep a searchable copy of your YouTube history on your device. A free, open-source extension for Chrome and Firefox.">
+  <meta name="theme-color" content="#eef3fa">
+  <title>Don’t Let YouTube Track You — Your own YouTube history</title>
+  <link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="site-header wrap">
+    <a class="brand" href="./">
+      <img src="assets/icon.svg" width="36" height="36" alt="">
+      <span>Don’t Let YouTube Track You</span>
+    </a>
+    <nav aria-label="Main">
+      <a href="#features">Features</a>
+      <a href="privacy/">Privacy</a>
+    </nav>
+  </header>
+
+  <main id="main">
+    <section class="hero wrap" aria-labelledby="hero-title">
+      <div class="hero-copy">
+        <p class="hero-note">Free, open-source browser extension</p>
+        <h1 id="hero-title">Your YouTube history, on your device.</h1>
+        <p class="lede">Find that video again, pick up a search, or export a copy of what you watched. No Google account needed.</p>
+        <div class="install-links">
+          <a class="button button-primary" href="https://chromewebstore.google.com/detail/dont-let-youtube-track-yo/ngiaafdkahpbemoanahembmikonnngmp">Add to Chrome</a>
+          <a class="button" href="https://addons.mozilla.org/en-US/firefox/addon/don-t-let-youtube-track-you/">Add to Firefox</a>
+        </div>
+        <p class="fine-print">For desktop Chrome, compatible Chromium browsers, and Firefox 140+.</p>
+      </div>
+      <figure class="history-preview">
+        <div class="preview-stage">
+          <img src="assets/history-preview.webp" width="496" height="618" alt="The extension’s History tab shows example videos and searches grouped by date, with a search box and a Not paired status.">
+        </div>
+        <figcaption><span class="status-dot" aria-hidden="true"></span> Example history with sync off</figcaption>
+      </figure>
+    </section>
+
+    <section class="features wrap" id="features" aria-labelledby="features-title">
+      <h2 id="features-title">A history you can use.</h2>
+      <div class="feature-list">
+        <div>
+          <h3>Find what you visited</h3>
+          <p>Search by title or URL. Videos, Shorts, searches, channels, and playlists are grouped by date so you can pick up where you left off.</p>
+        </div>
+        <div>
+          <h3>Take a copy with you</h3>
+          <p>Export a CSV for your spreadsheet or a JSON backup you can import later. Both are files you save yourself.</p>
+        </div>
+        <div>
+          <h3>Decide what to keep</h3>
+          <p>History expires after 90 days by default. Change the retention period, keep it indefinitely, or clear it in Settings.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="privacy-band" aria-labelledby="privacy-title">
+      <div class="wrap privacy-summary">
+        <h2 id="privacy-title">Local by default.<br>Sync only if you choose.</h2>
+        <div>
+          <p>Your history stays in your browser unless you pair devices. Sync encrypts titles, URLs, and search terms before upload, but visit times, page types, and other metadata remain readable.</p>
+          <p>The extension gives you a separate copy of your history. It does not block YouTube tracking or change your Google account history.</p>
+          <a href="privacy/">Read the privacy policy</a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer wrap">
+    <p>Don’t Let YouTube Track You is an independent project by Lynicis. It is not affiliated with YouTube or Google.</p>
+    <nav aria-label="Footer">
+      <a href="https://github.com/lynicis/dont-let-youtube-track-you">Source code</a>
+      <a href="privacy/">Privacy policy</a>
+    </nav>
+  </footer>
+</body>
+</html>
