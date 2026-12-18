@@ -105,5 +105,7 @@ export async function deactivatePolarLicense(key: string, instanceId: string, co
   const response = await requestKey(getPolarApiOrigin(config.environment), 'deactivate', {
     key, organization_id: config.organizationId, activation_id: instanceId,
   });
-  if (response.status !== 204) throw new Error(`Polar license deactivation failed (${response.status}).`);
+  if (response.status === 204) return;
+  if (response.status === 404 && (await response.json().catch(() => null))?.error === 'ResourceNotFound') return;
+  throw new Error(`Polar license deactivation failed (${response.status}).`);
 }

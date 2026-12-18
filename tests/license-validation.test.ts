@@ -30,7 +30,9 @@ beforeEach(() => {
   config.set('license_validated_at', CACHED_AT);
   requests.length = 0;
   spyOn(db, 'getConfig').mockImplementation(async (key) => config.get(key) ?? null);
-  spyOn(db, 'setConfig').mockImplementation(async (key, value) => { config.set(key, value); });
+  spyOn(db, 'setConfigs').mockImplementation(async (entries) => {
+    for (const [key, value] of Object.entries(entries)) config.set(key, value);
+  });
   spyOn(console, 'error').mockImplementation(() => {});
 });
 
@@ -84,6 +86,7 @@ describe('Polar checkout', () => {
 
 describe('Polar license activation', () => {
   test('unlocks Pro with a new unlimited Polar key without allocating an activation', async () => {
+    config.delete('license_instance_id');
     respond(granted());
     expect(await activateKey('new-yearly-key')).toMatchObject({
       status: 'active', key: 'new-yearly-key', instanceId: null,
@@ -93,6 +96,7 @@ describe('Polar license activation', () => {
   });
 
   test('allocates and later frees a slot for a limited Polar key', async () => {
+    config.delete('license_instance_id');
     config.set('device_id', 'test-device');
     const licenseKey = {
       status: 'granted', organization_id: ORGANIZATION, benefit_id: YEARLY,
@@ -118,6 +122,7 @@ describe('Polar license activation', () => {
   });
 
   test('does not save a limited key if activation returns a grant for another benefit', async () => {
+    config.delete('license_instance_id');
     respond(granted({ limit_activations: 3 }), Response.json({
       id: INSTANCE,
       license_key: { status: 'granted', organization_id: ORGANIZATION, benefit_id: 'unrelated' },
@@ -132,15 +137,62 @@ describe('Polar license activation', () => {
     ['unavailable', () => new Response(null, { status: 503 })],
     ['unknown', () => notFound()],
   ] as const)('leaves saved access alone when the new key is %s', async (_reason, reply) => {
+    config.delete('license_instance_id');
     respond(reply());
     await expect(activateKey('replacement-key')).rejects.toThrow();
     expect(config.get('license_key')).toBe(KEY);
     expect(config.get('license_validated_at')).toBe(CACHED_AT);
     expect(urls()).toEqual([POLAR]);
   });
+
+  test('retains an old activation until deactivation succeeds or Polar confirms it is gone', async () => {
+    respond(new Response(null, { status: 503 }), Response.json({ error: 'ResourceNotFound' }, { status: 404 }), granted());
+    await expect(deactivateKey()).rejects.toThrow('503');
+    await expect(activateKey('different-key')).rejects.toThrow('Deactivate');
+    expect(config.get('license_key')).toBe(KEY);
+    expect(config.get('license_instance_id')).toBe(INSTANCE);
+    expect(urls()).toEqual([POLAR_DEACTIVATE]);
+
+    await deactivateKey();
+    expect(await activateKey('different-key')).toMatchObject({ key: 'different-key', status: 'active' });
+    expect(urls()).toEqual([POLAR_DEACTIVATE, POLAR_DEACTIVATE, POLAR]);
+  });
 });
 
 describe('Polar license revalidation', () => {
+  test('an in-flight revalidation cannot overwrite a new activation of the same key', async () => {
+    const start = Promise.withResolvers<void>();
+    const release = Promise.withResolvers<Response>();
+    const nextId = 'eeeeeeee-eeee-4eee-8eee-eeeeeeeeeeee';
+    const terms = {
+      status: 'granted', organization_id: ORGANIZATION, benefit_id: YEARLY,
+      expires_at: null, limit_activations: 3,
+    };
+    const fetchStub = async (...[url, init]: Parameters<typeof fetch>) => {
+      requests.push({ url: String(url), init });
+      if (requests.length === 2) {
+        start.resolve();
+        return release.promise;
+      }
+      if (url === POLAR_DEACTIVATE) return new Response(null, { status: 204 });
+      if (url === POLAR_ACTIVATE) return Response.json({ id: nextId, license_key: terms });
+      return Response.json(terms);
+    };
+    spyOn(globalThis, 'fetch').mockImplementation(Object.assign(fetchStub, { preconnect: fetch.preconnect }));
+
+    const validation = revalidateKey();
+    await start.promise;
+    const removal = deactivateKey();
+    const activation = activateKey(KEY);
+    await Promise.resolve();
+    expect(urls()).toEqual([POLAR, POLAR]);
+    release.resolve(Response.json({ ...terms, activation: { id: INSTANCE } }));
+    await validation;
+    await removal;
+    expect(await activation).toMatchObject({ instanceId: nextId });
+    expect(config.get('license_instance_id')).toBe(nextId);
+    expect(urls()).toEqual([POLAR, POLAR, POLAR_DEACTIVATE, POLAR, POLAR_ACTIVATE]);
+  });
   test('validates an unlimited key scoped to the Yearly benefit, without an activation or token', async () => {
     respond(granted());
     expect(await revalidateKey()).toMatchObject({ status: 'active', expiresAt: null });

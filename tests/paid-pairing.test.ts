@@ -13,6 +13,7 @@ const input = {
   p_device_id: '00000000-0000-4000-8000-000000000011',
   p_device_name: 'Test browser',
   p_previous_code: 'DEF567',
+  p_device_secret: '00000000-0000-4000-8000-000000000022',
   key: 'test-license',
 };
 const validateUrl = 'https://sandbox-api.polar.sh/v1/customer-portal/license-keys/validate';
@@ -20,9 +21,9 @@ const joinUrl = 'https://db.example.test/rest/v1/rpc/join_sync_group_verified';
 
 afterEach(() => mock.restore());
 
-async function join() {
+async function join(payload: Partial<typeof input> = input) {
   return handleJoinProSync(new Request('https://db.example.test/functions/v1/join-pro-sync', {
-    method: 'POST', body: JSON.stringify(input),
+    method: 'POST', body: JSON.stringify(payload),
   }), (key) => env[key]);
 }
 
@@ -51,8 +52,26 @@ test('verifies the scoped Polar key before a paid join and never sends the key t
   expect(calls[1]?.headers.get('Authorization')).toBe('Bearer test-service-key');
   expect(calls[1]?.body).toEqual({
     p_code: 'ABC234', p_device_id: input.p_device_id, p_device_name: 'Test browser',
-    p_previous_code: 'DEF567', p_has_license: true,
+    p_previous_code: 'DEF567', p_device_secret: input.p_device_secret, p_has_license: true,
   });
+});
+
+test('returns registration conflicts as data to the client retry path', async () => {
+  const conflict = { ok: false, error: 'device_already_registered' };
+  respond(Response.json({
+    status: 'granted', organization_id: 'test-org', benefit_id: 'test-benefit',
+    expires_at: null, limit_activations: null,
+  }), Response.json(conflict));
+
+  const result = await join();
+  expect(result.status).toBe(200);
+  expect(await result.json()).toEqual(conflict);
+});
+
+test('rejects a malformed device proof before contacting Polar or the database', async () => {
+  const calls = respond();
+  expect((await join({ ...input, p_device_secret: 'bad-proof' })).status).toBe(400);
+  expect(calls).toHaveLength(0);
 });
 
 test.each([404, 503])('does not attempt a paid join when Polar returns %s', async (status) => {

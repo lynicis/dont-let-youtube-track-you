@@ -177,12 +177,12 @@ export function LicenseManager() {
         </>
       )}
 
-      {isActive && (
+      {(isActive || license?.instanceId) && (
         <div className="license__active-info">
-          <p className="license__info">
-            Pro Sync is active. Unlimited device sync enabled.
-          </p>
-          {license.expiresAt && (
+          {isActive && (
+            <p className="license__info">Pro Sync is active. Unlimited device sync enabled.</p>
+          )}
+          {isActive && license?.expiresAt && (
             <p className="license__expires">
               Renews: {new Date(license.expiresAt).toLocaleDateString()}
             </p>

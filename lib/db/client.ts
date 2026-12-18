@@ -481,7 +481,11 @@ export async function getConfig(key: string): Promise<string | null> {
 
 /** Set a device config value. */
 export async function setConfig(key: string, value: string): Promise<void> {
-  await sendDbRequest('setConfig', { key, value });
+  await setConfigs({ [key]: value });
+}
+
+export async function setConfigs(entries: Record<string, string>): Promise<void> {
+  await sendDbRequest('setConfig', { entries });
 }
 
 /** Delete history entries older than N days. Returns the number deleted. */

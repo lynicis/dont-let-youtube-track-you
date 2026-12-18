@@ -75,13 +75,13 @@ Store builds use a hosted Supabase project. Local history works without a Supaba
 
 1. Create a [Supabase project](https://supabase.com) and install the [Supabase CLI](https://supabase.com/docs/guides/cli/getting-started).
 2. Run `supabase login` and `supabase link --project-ref <your-project-ref>`.
-3. For a new project, deploy `setup-schema` and `join-pro-sync` with `supabase functions deploy <name>`. For manual setup, apply the SQL files in [supabase/migrations](supabase/migrations) in order.
+3. Deploy `setup-schema` with `supabase functions deploy setup-schema`; the extension uses it to confirm pairing readiness. To preapply the schema, run the SQL files in [supabase/migrations](supabase/migrations) in order. Deploy `join-pro-sync` as well if you offer Pro Sync.
 4. Copy [`.env.example`](.env.example) to `.env` and set `SUPABASE_URL` and `SUPABASE_ANON_KEY`. Use the public `anon` key, never a service-role key.
 5. Rebuild the extension for each browser you plan to pair.
 
 Free sync doesn't require Polar server configuration. For Pro Sync, set `POLAR_ORGANIZATION_ID` and `POLAR_YEARLY_BENEFIT_ID` on the `join-pro-sync` backend. Set `POLAR_ENVIRONMENT=sandbox` only for a test backend.
 
-On an existing backend, deploy `join-pro-sync` and apply `003_pairing_authorization.sql` before releasing the extension. If v1.3.4 or earlier still needs to pair, wait to deploy and run the updated `setup-schema` until users can upgrade. Existing pairings keep syncing after the policy cutover; older versions then need the update for new pairing and remote deletion.
+On an existing backend, deploy the updated `join-pro-sync` first, then `setup-schema`, and apply any pending migrations before releasing the extension. Verify PostgREST has refreshed its schema cache and can resolve the new `p_device_secret` pairing RPC argument. Existing pairings keep syncing; installations without a device proof can register a new device ID but cannot update an old registration. Versions v1.3.4 and earlier still need the update for new pairing and remote deletion after the policy cutover.
 
 ## Contributing
 

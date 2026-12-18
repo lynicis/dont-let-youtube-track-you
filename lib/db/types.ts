@@ -101,8 +101,7 @@ export interface GetConfigParams {
 }
 
 export interface SetConfigParams {
-  key: string;
-  value: string;
+  entries: Record<string, string>;
 }
 
 export interface DeleteOldEntriesParams {

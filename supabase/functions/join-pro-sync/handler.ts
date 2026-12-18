@@ -11,6 +11,7 @@ export async function handleJoinProSync(req: Request, env: (name: string) => str
     || typeof input.p_device_id !== 'string' || !UUID.test(input.p_device_id)
     || typeof input.p_device_name !== 'string' || input.p_device_name.length > 100
     || (input.p_previous_code != null && (typeof input.p_previous_code !== 'string' || !CODE.test(input.p_previous_code)))
+    || (input.p_device_secret != null && (typeof input.p_device_secret !== 'string' || !UUID.test(input.p_device_secret)))
     || typeof input.key !== 'string' || !input.key.trim() || input.key.length > 250
     || (input.instance_id != null && (typeof input.instance_id !== 'string' || !UUID.test(input.instance_id)))) {
     return Response.json({ ok: false }, { status: 400 });
@@ -40,6 +41,7 @@ export async function handleJoinProSync(req: Request, env: (name: string) => str
         p_device_id: input.p_device_id,
         p_device_name: input.p_device_name,
         p_previous_code: input.p_previous_code ?? null,
+        p_device_secret: input.p_device_secret,
         p_has_license: true,
       }),
       redirect: 'error',

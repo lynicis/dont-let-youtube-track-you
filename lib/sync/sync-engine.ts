@@ -8,7 +8,7 @@
 
 import { browser } from 'wxt/browser';
 import { getSupabaseClient, isSupabaseConfigured } from './supabase-client';
-import { getSyncDeviceId, getSyncStatus } from './pairing';
+import { getSyncDeviceId, getSyncStatus, serializePairing } from './pairing';
 import { pullCursorFilter, nextPullCursor } from './pull-cursor';
 import { encryptEntry, decryptEntry } from '../crypto/encrypt';
 import { deriveKey } from '../crypto/key-derivation';
@@ -51,7 +51,7 @@ function isoToUnixMs(iso: string): number {
  * batches of {@link PUSH_BATCH_SIZE}. Successfully pushed entries are
  * marked as synced locally.
  */
-export async function pushToSupabase(): Promise<{ pushed: number; errors: number }> {
+export const pushToSupabase = serializePairing(async () => {
   try {
     const status = await getSyncStatus();
     if (!status.isPaired || !status.groupId || !status.pairingCode) {
@@ -132,7 +132,7 @@ export async function pushToSupabase(): Promise<{ pushed: number; errors: number
     console.error('[Sync] Push failed:', err);
     return { pushed: 0, errors: 0 };
   }
-}
+});
 
 // ---------------------------------------------------------------------------
 // Pull
@@ -145,7 +145,7 @@ export async function pushToSupabase(): Promise<{ pushed: number; errors: number
  * limited to {@link PULL_LIMIT} per call. Entries are decrypted and
  * inserted locally (duplicates are skipped via INSERT OR IGNORE).
  */
-export async function pullFromSupabase(): Promise<{ pulled: number; errors: number }> {
+export const pullFromSupabase = serializePairing(async () => {
   try {
     const status = await getSyncStatus();
     if (!status.isPaired || !status.groupId || !status.pairingCode) {
@@ -242,10 +242,7 @@ export async function pullFromSupabase(): Promise<{ pulled: number; errors: numb
     // Advance the keyset cursor to the last row of this page
     const cursor = nextPullCursor(rows as Array<{ id: string; created_at: string }>);
     if (cursor) {
-      await Promise.all([
-        db.setConfig('last_pull_at', cursor.at),
-        db.setConfig('last_pull_id', cursor.id),
-      ]);
+      await db.setConfigs({ last_pull_at: cursor.at, last_pull_id: cursor.id });
     }
 
     if (pulled > 0) {
@@ -260,7 +257,7 @@ export async function pullFromSupabase(): Promise<{ pulled: number; errors: numb
     console.error('[Sync] Pull failed:', err);
     return { pulled: 0, errors: 0 };
   }
-}
+});
 
 // ---------------------------------------------------------------------------
 // Remote clear
@@ -272,7 +269,7 @@ type ClearRpcResult = { ok: boolean; error?: string; deleted?: number };
  * Delete this device's uploaded rows after proving knowledge of the pairing
  * code. Returns the number deleted; 0 when not paired or Supabase is unset.
  */
-export async function clearRemoteHistoryForDevice(): Promise<number> {
+export const clearRemoteHistoryForDevice = serializePairing(async () => {
   const [groupId, pairingCode] = await Promise.all([
     db.getConfig('group_id'),
     db.getConfig('pairing_code'),
@@ -294,7 +291,7 @@ export async function clearRemoteHistoryForDevice(): Promise<number> {
     );
   }
   return result.deleted ?? 0;
-}
+});
 
 // ---------------------------------------------------------------------------
 // Sync loop

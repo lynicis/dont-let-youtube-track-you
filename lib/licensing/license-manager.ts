@@ -9,6 +9,7 @@ import * as db from '../db/client';
 import { deactivatePolarLicense, getPolarApiOrigin, validatePolarLicense } from '../../supabase/functions/_shared/polar-license-client';
 import type { LicenseState, LicenseStatus } from './types';
 import { FREE_DEVICE_LIMIT, LICENSE_VALIDATE_INTERVAL_MS } from './types';
+import { serialQueue } from '../serial-queue';
 
 // Config keys
 const KEY_LICENSE_KEY = 'license_key';
@@ -16,6 +17,7 @@ const KEY_INSTANCE_ID = 'license_instance_id';
 const KEY_LICENSE_STATUS = 'license_status';
 const KEY_VALIDATED_AT = 'license_validated_at';
 const KEY_EXPIRES_AT = 'license_expires_at';
+const serializeLicense = serialQueue();
 
 /**
  * Read the full license state from local storage.
@@ -50,7 +52,7 @@ function getPolarConfig() {
  * Activate a license key for this extension instance.
  * Stores the result locally on success.
  */
-export async function activateKey(licenseKey: string): Promise<LicenseState> {
+export const activateKey = serializeLicense(async (licenseKey: string): Promise<LicenseState> => {
   if (typeof licenseKey !== 'string' || !licenseKey.trim()) {
     throw new Error('Please enter a license key.');
   }
@@ -63,6 +65,9 @@ export async function activateKey(licenseKey: string): Promise<LicenseState> {
     db.getConfig(KEY_LICENSE_KEY),
     db.getConfig(KEY_INSTANCE_ID),
   ]);
+  if (previousInstance && previousKey !== licenseKey) {
+    throw new Error('Deactivate the current license before entering a different key.');
+  }
   const polar = await validatePolarLicense(
     licenseKey, previousKey === licenseKey ? previousInstance : null, config, `device-${deviceId ?? 'unknown'}`,
   );
@@ -74,23 +79,23 @@ export async function activateKey(licenseKey: string): Promise<LicenseState> {
 
   const { status, instanceId, expiresAt } = polar;
   const validatedAt = new Date().toISOString();
-  await Promise.all([
-    db.setConfig(KEY_LICENSE_KEY, licenseKey),
-    db.setConfig(KEY_INSTANCE_ID, instanceId ?? ''),
-    db.setConfig(KEY_LICENSE_STATUS, status),
-    db.setConfig(KEY_VALIDATED_AT, validatedAt),
-    db.setConfig(KEY_EXPIRES_AT, expiresAt ?? ''),
-  ]);
+  await db.setConfigs({
+    [KEY_LICENSE_KEY]: licenseKey,
+    [KEY_INSTANCE_ID]: instanceId ?? '',
+    [KEY_LICENSE_STATUS]: status,
+    [KEY_VALIDATED_AT]: validatedAt,
+    [KEY_EXPIRES_AT]: expiresAt ?? '',
+  });
 
   return { status, key: licenseKey, instanceId, expiresAt, validatedAt };
-}
+});
 
 /**
  * Re-validate the stored license key.
  * Call periodically (every 24h) or on-demand.
  * Updates local status accordingly.
  */
-export async function revalidateKey(): Promise<LicenseState> {
+export const revalidateKey = serializeLicense(async (): Promise<LicenseState> => {
   const state = await getLicenseState();
 
   const config = getPolarConfig();
@@ -98,49 +103,44 @@ export async function revalidateKey(): Promise<LicenseState> {
 
   try {
     const polar = await validatePolarLicense(state.key, state.instanceId, config);
-    if (await db.getConfig(KEY_LICENSE_KEY) !== state.key) return getLicenseState();
     if (polar === 'unavailable') return state;
 
     const { status, expiresAt, instanceId } = typeof polar === 'object' ? polar : { ...state, status: polar };
     const validatedAt = new Date().toISOString();
-    await Promise.all([
-      db.setConfig(KEY_LICENSE_STATUS, status),
-      db.setConfig(KEY_VALIDATED_AT, validatedAt),
-      db.setConfig(KEY_EXPIRES_AT, expiresAt ?? ''),
-      db.setConfig(KEY_INSTANCE_ID, instanceId ?? ''),
-    ]);
+    await db.setConfigs({
+      [KEY_LICENSE_STATUS]: status,
+      [KEY_VALIDATED_AT]: validatedAt,
+      [KEY_EXPIRES_AT]: expiresAt ?? '',
+      [KEY_INSTANCE_ID]: instanceId ?? '',
+    });
 
     return { ...state, status, validatedAt, expiresAt, instanceId };
   } catch {
     console.error('[license] revalidation unavailable');
     return state;
   }
-}
+});
 
 /**
  * Deactivate the current license and reset to free tier.
  */
-export async function deactivateKey(): Promise<void> {
+export const deactivateKey = serializeLicense(async () => {
   const state = await getLicenseState();
 
-  const config = getPolarConfig();
-  if (state.key && state.instanceId && config) {
-    try {
-      await deactivatePolarLicense(state.key, state.instanceId, config);
-    } catch (err) {
-      console.error('[license] deactivation API call failed:', err);
-      // Continue clearing locally even if API fails
-    }
+  if (state.key && state.instanceId) {
+    const config = getPolarConfig();
+    if (!config) throw new Error('Polar licensing is not configured.');
+    await deactivatePolarLicense(state.key, state.instanceId, config);
   }
 
-  await Promise.all([
-    db.setConfig(KEY_LICENSE_KEY, ''),
-    db.setConfig(KEY_INSTANCE_ID, ''),
-    db.setConfig(KEY_LICENSE_STATUS, 'free'),
-    db.setConfig(KEY_VALIDATED_AT, ''),
-    db.setConfig(KEY_EXPIRES_AT, ''),
-  ]);
-}
+  await db.setConfigs({
+    [KEY_LICENSE_KEY]: '',
+    [KEY_INSTANCE_ID]: '',
+    [KEY_LICENSE_STATUS]: 'free',
+    [KEY_VALIDATED_AT]: '',
+    [KEY_EXPIRES_AT]: '',
+  });
+});
 
 /**
  * Check if the license needs periodic re-validation.

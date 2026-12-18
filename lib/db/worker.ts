@@ -163,9 +163,8 @@ async function getConfig(params: GetConfigParams): Promise<string | null> {
 }
 
 async function setConfig(params: SetConfigParams): Promise<void> {
-  await execQuery(
-    `INSERT OR REPLACE INTO device_config (key, value) VALUES (${sqlValue(params.key)}, ${sqlValue(params.value)});`
-  );
+  const values = Object.entries(params.entries).map(([key, value]) => `(${sqlValue(key)}, ${sqlValue(value)})`);
+  if (values.length) await execQuery(`INSERT OR REPLACE INTO device_config (key, value) VALUES ${values.join(',')};`);
 }
 
 async function deleteOldEntries(params: DeleteOldEntriesParams): Promise<number> {
