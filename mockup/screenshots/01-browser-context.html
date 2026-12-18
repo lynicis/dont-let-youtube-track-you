@@ -264,8 +264,8 @@ html, body {
 /* ── Extension Popup Overlay ── */
 .popup-overlay {
   position: absolute;
-  top: 76px;
-  right: 80px;
+  top: 122px;
+  right: 66px;
   z-index: 10;
   filter: drop-shadow(0 12px 40px rgba(0,0,0,0.7));
 }
@@ -280,7 +280,7 @@ html, body {
   overflow: hidden;
   border-radius: 12px;
   box-shadow: 0 25px 80px rgba(0,0,0,0.6), 0 0 0 1px rgba(255,255,255,0.08);
-  transform: scale(0.85);
+  transform: scale(1.22);
   transform-origin: top right;
 }
 
@@ -325,7 +325,7 @@ html, body {
   border-radius: 50%;
   margin-left: 5px;
   vertical-align: middle;
-  background: #22c55e;
+  background: #666680;
 }
 
 /* ── Content Area ── */
@@ -453,7 +453,7 @@ html, body {
   border-radius: 50%;
   flex-shrink: 0;
 }
-.sync-dot--green { background: #22c55e; }
+.sync-dot--gray { background: #666680; }
 
 /* ── Popup Arrow ── */
 .popup-overlay::before {
@@ -723,7 +723,7 @@ html, body {
           <button class="history-item">
             <span class="history-item__icon">&#x25B6;</span>
             <div class="history-item__content">
-              <span class="history-item__title">Rust for TypeScript Developers - Full Course</span>
+              <span class="history-item__title">Rust for TypeScript Developers</span>
               <span class="history-item__channel">No Boilerplate</span>
             </div>
             <span class="history-item__time">Yesterday</span>
@@ -736,41 +736,13 @@ html, body {
             </div>
             <span class="history-item__time">Yesterday</span>
           </button>
-
-          <button class="history-item">
-            <span class="history-item__icon">&#x25B6;</span>
-            <div class="history-item__content">
-              <span class="history-item__title">SQLite is Underrated for Browser Extensions</span>
-              <span class="history-item__channel">Web Dev Simplified</span>
-            </div>
-            <span class="history-item__time">Yesterday</span>
-          </button>
-
-          <div class="history-list__group-label">This Week</div>
-
-          <button class="history-item">
-            <span class="history-item__icon">&#x1F4CB;</span>
-            <div class="history-item__content">
-              <span class="history-item__title">Web Development Playlist</span>
-            </div>
-            <span class="history-item__time">3d ago</span>
-          </button>
-
-          <button class="history-item">
-            <span class="history-item__icon">&#x25B6;</span>
-            <div class="history-item__content">
-              <span class="history-item__title">End-to-End Encryption Explained Simply</span>
-              <span class="history-item__channel">Computerphile</span>
-            </div>
-            <span class="history-item__time">5d ago</span>
-          </button>
         </div>
       </div>
     </main>
 
     <div class="sync-status">
-      <span class="sync-dot sync-dot--green"></span>
-      <span>Synced &middot; 3 devices</span>
+      <span class="sync-dot sync-dot--gray"></span>
+      <span>Not paired</span>
     </div>
   </div>
 </div>

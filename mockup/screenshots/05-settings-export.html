@@ -214,35 +214,19 @@ html, body {
   background: rgba(0,0,0,0.75);
   border: 1px solid rgba(255,255,255,0.15);
   border-radius: 20px;
-  padding: 6px 14px;
+  padding: 9px 18px;
   color: #ffffff;
-  font-size: 12px;
+  font-size: 18px;
+  font-weight: 500;
+  transform: translateY(-50%);
   font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
   white-space: nowrap;
   z-index: 10;
 }
 
-.caption--header {
-  top: 42px;
-  left: 50%;
-  transform: translateX(-50%);
-  font-size: 15px;
-  font-weight: 600;
-  padding: 8px 22px;
-}
-
-.caption--retention {
-  top: 215px;
-  right: 90px;
-}
-.caption--export {
-  top: 365px;
-  right: 75px;
-}
-.caption--import {
-  bottom: 175px;
-  right: 80px;
-}
+.caption--retention { top: 270px; right: 980px; }
+.caption--export { top: 394px; left: 980px; }
+.caption--import { top: 516px; left: 980px; }
 
 /* ── Connector Lines (SVG overlay) ── */
 .connectors {
@@ -261,21 +245,12 @@ html, body {
 <div class="scene">
   <!-- Connector lines -->
   <svg class="connectors" xmlns="http://www.w3.org/2000/svg">
-    <!-- "Set retention period" to retention dropdown -->
-    <line x1="920" y1="222" x2="860" y2="240" stroke="rgba(255,255,255,0.2)" stroke-width="1"/>
-    <!-- "Export as JSON or CSV" to export buttons -->
-    <line x1="915" y1="372" x2="855" y2="375" stroke="rgba(255,255,255,0.2)" stroke-width="1"/>
-    <!-- "Import your data back anytime" to import section -->
-    <line x1="935" y1="610" x2="865" y2="480" stroke="rgba(255,255,255,0.2)" stroke-width="1"/>
+    <path d="M300 270H390 M980 394H900 M980 516H900" stroke="#8888a0" stroke-width="2"/>
   </svg>
 
-  <!-- Header badge -->
-  <div class="caption caption--header">Full control over your data</div>
-
-  <!-- Caption badges -->
-  <div class="caption caption--retention">Set retention period</div>
-  <div class="caption caption--export">Export as JSON or CSV</div>
-  <div class="caption caption--import">Import your data back anytime</div>
+  <div class="caption caption--retention">Set a retention period</div>
+  <div class="caption caption--export">Export JSON or CSV</div>
+  <div class="caption caption--import">Restore a JSON backup</div>
 
   <!-- Popup -->
   <div class="popup">

@@ -65,8 +65,8 @@ html, body {
 .browser__dot--min { background: #febc2e; }
 .browser__dot--max { background: #28c840; }
 .browser__tab-label {
-  font-size: 10px;
-  color: #8888a0;
+  font-size: 14px;
+  color: #e0e0e0;
   margin-left: 8px;
 }
 
@@ -93,13 +93,13 @@ html, body {
 }
 .browser__address-url { color: #e0e0e0; }
 
-/* ── Popup inside browser (scaled down) ── */
+/* ── Popup inside browser ── */
 .popup-wrapper {
   display: flex;
   align-items: center;
   justify-content: center;
   padding: 12px;
-  height: 490px;
+  height: 530px;
 }
 .popup {
   width: 400px;
@@ -111,7 +111,6 @@ html, body {
   overflow: hidden;
   border-radius: 12px;
   box-shadow: 0 15px 40px rgba(0,0,0,0.5), 0 0 0 1px rgba(255,255,255,0.05);
-  transform: scale(0.7);
   transform-origin: center center;
 }
 
@@ -313,7 +312,7 @@ html, body {
   flex-direction: column;
   align-items: center;
   gap: 6px;
-  width: 120px;
+  width: 180px;
   position: relative;
   z-index: 5;
 }
@@ -346,8 +345,8 @@ html, body {
   justify-content: center;
 }
 .connection__text {
-  font-size: 11px;
-  color: #8888a0;
+  font-size: 16px;
+  color: #e0e0e0;
   white-space: nowrap;
   font-weight: 500;
 }
@@ -355,10 +354,10 @@ html, body {
 /* ── Bottom Caption ── */
 .bottom-caption {
   position: absolute;
-  bottom: 50px;
+  bottom: 36px;
   left: 50%;
   transform: translateX(-50%);
-  font-size: 18px;
+  font-size: 28px;
   font-weight: 600;
   color: #e0e0e0;
   letter-spacing: 0.3px;
@@ -479,7 +478,7 @@ html, body {
           <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
         </svg>
       </div>
-      <span class="connection__text">AES-256 Encrypted</span>
+      <span class="connection__text">Optional sync</span>
     </div>
 
     <!-- Right Browser Window -->
@@ -569,7 +568,7 @@ html, body {
   </div>
 
   <!-- Bottom Caption -->
-  <div class="bottom-caption">Sync across devices with a simple code</div>
+  <div class="bottom-caption">Pair Chrome and Firefox with a six-character code</div>
 </div>
 
 </body>

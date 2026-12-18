@@ -14,11 +14,22 @@ The Chrome Web Store install also works in Brave, Edge, Arc, Opera, and Vivaldi.
 
 After installing, open a YouTube video, then click the extension icon. Your visit appears under **History**.
 
-![History popup mockup showing a search box and a list of YouTube visits grouped by date](mockup/history.png)
+![History preview showing title and URL search above visits grouped by date](mockup/screenshots/02-history-captions.png)
 
 - **Find a past visit.** Search by title or URL. History includes videos, Shorts, searches, channels, playlists, and other YouTube pages, with time spent per visit.
 - **Take your history with you.** Export to CSV for a spreadsheet or JSON for a backup you can import later. The extension starts recording after installation and can’t import Google Takeout.
 - **Choose how long to keep it.** History expires after 90 days by default. In **Settings**, you can choose a different retention period, keep it forever, or clear it.
+
+<details>
+<summary>More Chrome and Firefox previews</summary>
+
+| History on YouTube | Sync across browsers |
+| --- | --- |
+| ![History popup open over a YouTube page, with no devices paired](mockup/screenshots/01-browser-context.png) | ![Chrome and Firefox showing the same example pairing code and device list](mockup/screenshots/03-sync-flow.png) |
+| **Local storage and optional sync** | **Retention and backups** |
+| ![Visits stay in browser storage by default. Sync encrypts titles and URLs before upload.](mockup/screenshots/04-privacy-encryption.png) | ![Settings showing 90-day retention, JSON and CSV export, and JSON import](mockup/screenshots/05-settings-export.png) |
+
+</details>
 
 ## What leaves your browser
 
