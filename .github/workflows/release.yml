@@ -32,11 +32,24 @@ jobs:
         run: bun test
 
       - name: Write .env file
+        env:
+          POLAR_PUBLIC_ORGANIZATION_ID: ${{ vars.POLAR_PUBLIC_ORGANIZATION_ID }}
+          POLAR_PUBLIC_YEARLY_BENEFIT_ID: ${{ vars.POLAR_PUBLIC_YEARLY_BENEFIT_ID }}
+          POLAR_PUBLIC_CHECKOUT_URL: ${{ vars.POLAR_PUBLIC_CHECKOUT_URL }}
         run: |
+          : "${POLAR_PUBLIC_ORGANIZATION_ID:?Set the production Polar organization ID}"
+          : "${POLAR_PUBLIC_YEARLY_BENEFIT_ID:?Set the production Polar Yearly benefit ID}"
+          case "$POLAR_PUBLIC_CHECKOUT_URL" in
+            https://api.polar.sh/v1/checkout-links/*/redirect) ;;
+            *) echo 'Set POLAR_PUBLIC_CHECKOUT_URL to the production Polar hosted checkout link'; exit 1 ;;
+          esac
           echo "SUPABASE_URL=${{ secrets.SUPABASE_URL }}" >> .env
           echo "SUPABASE_ANON_KEY=${{ secrets.SUPABASE_ANON_KEY }}" >> .env
-          echo "LEMONSQUEEZY_STORE_ID=${{ secrets.LEMONSQUEEZY_STORE_ID }}" >> .env
-          echo "LEMONSQUEEZY_CHECKOUT_ID=${{ secrets.LEMONSQUEEZY_CHECKOUT_ID }}" >> .env
+          printf '%s\n' \
+            'POLAR_PUBLIC_ENVIRONMENT=production' \
+            "POLAR_PUBLIC_ORGANIZATION_ID=$POLAR_PUBLIC_ORGANIZATION_ID" \
+            "POLAR_PUBLIC_YEARLY_BENEFIT_ID=$POLAR_PUBLIC_YEARLY_BENEFIT_ID" \
+            "POLAR_PUBLIC_CHECKOUT_URL=$POLAR_PUBLIC_CHECKOUT_URL" >> .env
 
       - name: Build and zip Chrome extension
         run: bun run zip
@@ -108,6 +121,8 @@ jobs:
           WEB_EXT_API_SECRET: ${{ secrets.WEB_EXT_API_SECRET }}
 
   Attach-Assets:
+    # Immutable releases must have their assets uploaded while still drafts.
+    if: ${{ !github.event.release.immutable }}
     needs: Build
     runs-on: ubuntu-latest
     permissions:

@@ -10,7 +10,7 @@ import * as db from '../db/client';
 import { isSupabaseConfigured } from './supabase-client';
 
 /** Bump when the remote schema changes; triggers one Edge Function call per device. */
-const REMOTE_SCHEMA_VERSION = '2';
+const REMOTE_SCHEMA_VERSION = '3';
 
 /**
  * Derive the Edge Functions base URL from the Supabase project URL.
@@ -64,11 +64,11 @@ export async function ensureRemoteSchema(): Promise<void> {
     }
 
     const result = await response.json();
-    if (result.ok) {
+    if (result.ok && result.version === REMOTE_SCHEMA_VERSION) {
       console.log('[migrations] Remote schema applied successfully');
       await db.setConfig('remote_schema_version', REMOTE_SCHEMA_VERSION);
     } else {
-      console.warn('[migrations] Edge Function reported error:', result.error);
+      console.warn('[migrations] Remote schema was not confirmed:', result.error ?? 'unexpected schema version');
     }
   } catch (err) {
     // Network errors, Edge Function not deployed, etc.

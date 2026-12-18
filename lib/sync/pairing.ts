@@ -21,6 +21,30 @@ const CODE_LENGTH = 6;
 /** Result shape returned by the security-definer group RPCs. */
 type GroupRpcResult = { ok: boolean; error?: string; group_id?: string };
 
+export async function getSyncDeviceId(): Promise<string> {
+  return (await db.getConfig('sync_device_id')) || getOrCreateDeviceId();
+}
+
+async function getPairingRegistration() {
+  const [deviceId, currentCode, previousCode] = await Promise.all([
+    getSyncDeviceId(),
+    db.getConfig('pairing_code'),
+    db.getConfig('previous_pairing_code'),
+  ]);
+  return { deviceId, previousCode: currentCode || previousCode || null };
+}
+
+async function savePairing(groupId: string, code: string, deviceId: string): Promise<void> {
+  await Promise.all([
+    db.setConfig('group_id', groupId),
+    db.setConfig('pairing_code', code),
+    db.setConfig('sync_device_id', deviceId),
+    db.setConfig('previous_pairing_code', ''),
+    db.setConfig('last_pull_at', ''),
+    db.setConfig('last_pull_id', ''),
+  ]);
+}
+
 /**
  * Generate a random 6-character alphanumeric pairing code.
  * Uses `crypto.getRandomValues` for secure randomness.
@@ -87,7 +111,8 @@ export async function createSyncGroup(): Promise<{
   await ensureRemoteSchema();
 
   const supabase = getSupabaseClient();
-  const deviceId = await getOrCreateDeviceId();
+  const registration = await getPairingRegistration();
+  let deviceId = registration.deviceId;
   const deviceName = getDeviceName();
 
   for (let attempt = 0; attempt < 5; attempt++) {
@@ -97,6 +122,7 @@ export async function createSyncGroup(): Promise<{
       p_code: pairingCode,
       p_device_id: deviceId,
       p_device_name: deviceName,
+      p_previous_code: registration.previousCode,
     });
 
     if (error) {
@@ -107,18 +133,14 @@ export async function createSyncGroup(): Promise<{
     if (result?.ok && result.group_id) {
       const groupId = result.group_id;
 
-      // New group → start pulling from the beginning.
-      await Promise.all([
-        db.setConfig('group_id', groupId),
-        db.setConfig('pairing_code', pairingCode),
-        db.setConfig('last_pull_at', ''),
-        db.setConfig('last_pull_id', ''),
-      ]);
-
+      await savePairing(groupId, pairingCode, deviceId);
       return { groupId, pairingCode, deviceId };
     }
 
-    if (result?.error !== 'code_taken') {
+    // Recover pre-upgrade unpaired devices without touching their old registration or history.
+    if (result?.error === 'device_already_registered') {
+      deviceId = crypto.randomUUID();
+    } else if (result?.error !== 'code_taken') {
       throw new Error(`Failed to create sync group: ${result?.error ?? 'unknown error'}`);
     }
   }
@@ -143,33 +165,41 @@ export async function joinSyncGroup(code: string): Promise<{
 
   const supabase = getSupabaseClient();
   const normalizedCode = code.trim().toUpperCase();
-  const deviceId = await getOrCreateDeviceId();
+  const registration = await getPairingRegistration();
+  let deviceId = registration.deviceId;
   const deviceName = getDeviceName();
-  const license = await getLicenseState();
 
-  const { data, error } = await supabase.rpc('join_sync_group', {
-    p_code: normalizedCode,
-    p_device_id: deviceId,
-    p_device_name: deviceName,
-    p_has_license: license.status === 'active',
-  });
+  async function join(deviceId: string): Promise<GroupRpcResult | null> {
+    const params = {
+      p_code: normalizedCode,
+      p_device_id: deviceId,
+      p_device_name: deviceName,
+      p_previous_code: registration.previousCode,
+    };
+    const { data, error } = await supabase.rpc('join_sync_group', params);
+    if (error) throw new Error(`Failed to join sync group: ${error.message}`);
+    const result = data as GroupRpcResult | null;
+    if (result?.error !== 'device_limit') return result;
 
-  if (error) {
-    throw new Error(`Failed to join sync group: ${error.message}`);
+    const license = await getLicenseState();
+    if (license.status !== 'active' || !license.key) return result;
+
+    const verified = await supabase.functions.invoke<GroupRpcResult>('join-pro-sync', {
+      body: { ...params, key: license.key, instance_id: license.instanceId },
+    });
+    if (verified.error) throw new Error('Could not verify Pro Sync. Try again later.');
+    return verified.data;
   }
 
-  const result = data as GroupRpcResult | null;
+  let result = await join(deviceId);
+  if (result?.error === 'device_already_registered') {
+    deviceId = crypto.randomUUID();
+    result = await join(deviceId);
+  }
+
   if (result?.ok && result.group_id) {
     const groupId = result.group_id;
-
-    // New group → start pulling from the beginning.
-    await Promise.all([
-      db.setConfig('group_id', groupId),
-      db.setConfig('pairing_code', normalizedCode),
-      db.setConfig('last_pull_at', ''),
-      db.setConfig('last_pull_id', ''),
-    ]);
-
+    await savePairing(groupId, normalizedCode, deviceId);
     return { groupId, deviceId };
   }
 
@@ -197,6 +227,10 @@ export async function leaveSyncGroup(): Promise<void> {
   } catch (err) {
     console.error('[pairing] license deactivation on leave failed:', err);
   }
+
+  // Keep proof of the old registration so the device can move without claiming another device's ID.
+  const pairingCode = await db.getConfig('pairing_code');
+  if (pairingCode) await db.setConfig('previous_pairing_code', pairingCode);
 
   // Clear local pairing state; the next group starts from the beginning.
   await Promise.all([

@@ -306,13 +306,10 @@ export default defineBackground(() => {
       }
 
       case 'open-checkout': {
-        try {
-          const url = getCheckoutUrl();
-          browser.tabs.create({ url });
-          sendResponse({ ok: true });
-        } catch (err) {
-          sendResponse({ ok: false, error: String(err) });
-        }
+        Promise.resolve()
+          .then(() => browser.tabs.create({ url: getCheckoutUrl() }))
+          .then(() => sendResponse({ ok: true }))
+          .catch((err) => sendResponse({ ok: false, error: String(err) }));
         return true;
       }
 

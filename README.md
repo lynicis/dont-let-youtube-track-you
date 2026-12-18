@@ -75,9 +75,13 @@ Store builds use a hosted Supabase project. Local history works without a Supaba
 
 1. Create a [Supabase project](https://supabase.com) and install the [Supabase CLI](https://supabase.com/docs/guides/cli/getting-started).
 2. Run `supabase login` and `supabase link --project-ref <your-project-ref>`.
-3. Run `supabase functions deploy setup-schema` to set up the database on first connect. For manual setup, apply [001_initial_schema.sql](supabase/migrations/001_initial_schema.sql) and then [002_rpc_hardening.sql](supabase/migrations/002_rpc_hardening.sql) in the SQL editor.
+3. For a new project, deploy `setup-schema` and `join-pro-sync` with `supabase functions deploy <name>`. For manual setup, apply the SQL files in [supabase/migrations](supabase/migrations) in order.
 4. Copy [`.env.example`](.env.example) to `.env` and set `SUPABASE_URL` and `SUPABASE_ANON_KEY`. Use the public `anon` key, never a service-role key.
 5. Rebuild the extension for each browser you plan to pair.
+
+Free sync doesn't require Polar server configuration. For Pro Sync, set `POLAR_ORGANIZATION_ID` and `POLAR_YEARLY_BENEFIT_ID` on the `join-pro-sync` backend. Set `POLAR_ENVIRONMENT=sandbox` only for a test backend.
+
+On an existing backend, deploy `join-pro-sync` and apply `003_pairing_authorization.sql` before releasing the extension. If v1.3.4 or earlier still needs to pair, wait to deploy and run the updated `setup-schema` until users can upgrade. Existing pairings keep syncing after the policy cutover; older versions then need the update for new pairing and remote deletion.
 
 ## Contributing
 

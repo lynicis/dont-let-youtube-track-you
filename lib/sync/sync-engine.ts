@@ -8,7 +8,7 @@
 
 import { browser } from 'wxt/browser';
 import { getSupabaseClient, isSupabaseConfigured } from './supabase-client';
-import { getSyncStatus } from './pairing';
+import { getSyncDeviceId, getSyncStatus } from './pairing';
 import { pullCursorFilter, nextPullCursor } from './pull-cursor';
 import { encryptEntry, decryptEntry } from '../crypto/encrypt';
 import { deriveKey } from '../crypto/key-derivation';
@@ -68,6 +68,7 @@ export async function pushToSupabase(): Promise<{ pushed: number; errors: number
     }
 
     const key = await deriveKey(status.pairingCode);
+    const deviceId = await getSyncDeviceId();
     const supabase = getSupabaseClient();
 
     let pushed = 0;
@@ -87,7 +88,7 @@ export async function pushToSupabase(): Promise<{ pushed: number; errors: number
         const rows = encrypted.map((e) => ({
           id: e.id,
           group_id: e.group_id,
-          device_id: e.device_id,
+          device_id: deviceId,
           page_type: e.page_type,
           visited_at: unixMsToIso(e.visited_at),
           duration_seconds: e.duration_seconds,
@@ -155,11 +156,7 @@ export async function pullFromSupabase(): Promise<{ pulled: number; errors: numb
       return { pulled: 0, errors: 0 };
     }
 
-    const deviceId = await db.getConfig('device_id');
-    if (!deviceId) {
-      console.warn('[Sync] No device_id configured, skipping pull');
-      return { pulled: 0, errors: 0 };
-    }
+    const deviceId = await getSyncDeviceId();
 
     // Determine the starting point for this pull
     const lastPullAt = await db.getConfig('last_pull_at');
@@ -276,17 +273,15 @@ type ClearRpcResult = { ok: boolean; error?: string; deleted?: number };
  * code. Returns the number deleted; 0 when not paired or Supabase is unset.
  */
 export async function clearRemoteHistoryForDevice(): Promise<number> {
-  const [groupId, pairingCode, deviceId] = await Promise.all([
+  const [groupId, pairingCode] = await Promise.all([
     db.getConfig('group_id'),
     db.getConfig('pairing_code'),
-    db.getConfig('device_id'),
   ]);
-  if (!groupId || !pairingCode || !deviceId) return 0;
-  if (!isSupabaseConfigured()) return 0;
+  if (!groupId || !pairingCode || !isSupabaseConfigured()) return 0;
 
   const { data, error } = await getSupabaseClient().rpc('clear_device_history', {
     p_code: pairingCode,
-    p_device_id: deviceId,
+    p_device_id: await getSyncDeviceId(),
   });
   if (error) throw new Error(`Failed to clear remote history: ${error.message}`);
 

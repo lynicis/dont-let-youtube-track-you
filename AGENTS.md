@@ -36,7 +36,7 @@ flowchart LR
 | `lib/tracker/` | YouTube URL/page-type detection and metadata extraction |
 | `lib/sync/` | Supabase client, pairing, push/pull engine, remote schema trigger |
 | `lib/crypto/` | AES-256-GCM encryption, PBKDF2 key derivation from pairing code |
-| `lib/licensing/` | LemonSqueezy license activation/validation |
+| `lib/licensing/` | Polar Pro Sync checkout and license activation/validation |
 | `lib/export/` | JSON/CSV export, JSON import |
 | `supabase/` | Postgres migration + `setup-schema` Edge Function (mirrors local schema) |
 | `public/_locales/` | Extension i18n (`__MSG_extName__`); keep all 7 locale files in sync |
@@ -66,7 +66,7 @@ Outputs: `.output/chrome-mv3/`, `.output/firefox-mv2/`. Load unpacked from there
 - SQL is assembled by string interpolation; values must pass `sqlValue()`/`escapeString()` in `lib/db/worker.ts`. Never concatenate raw user input.
 - Schema changes must be applied in three places: `lib/db/schema.ts`, `supabase/migrations/001_initial_schema.sql`, and the statement list in `supabase/functions/setup-schema/index.ts`.
 - Encrypted fields travel as JSONB `{ iv, ciphertext }`; keep plaintext columns limited to `id`, `group_id`, `device_id`, `page_type`, `visited_at`, `duration_seconds`.
-- Build-time env vars are inlined from `.env`: `SUPABASE_URL`, `SUPABASE_ANON_KEY`, `LEMONSQUEEZY_STORE_ID`, `LEMONSQUEEZY_CHECKOUT_ID` (see `.env.example`). Only public/anon values belong here.
+- Build-time env vars are inlined from `.env`: `SUPABASE_URL`, `SUPABASE_ANON_KEY`, and `POLAR_PUBLIC_*` (see `.env.example`). Only public values belong here; never ship a Polar access token.
 - Chrome-only APIs must be feature-guarded (`hasOffscreenAPI()`), and `wxt.config.ts` conditions permissions per browser target.
 
 ## Important Files

@@ -77,6 +77,13 @@ function sqlValue(value: unknown): string {
   return `'${escapeString(String(value))}'`;
 }
 
+function sqlNonNegativeInteger(value: unknown): string {
+  if (typeof value !== 'number' || !Number.isSafeInteger(value) || value < 0) {
+    throw new Error('Expected a non-negative integer.');
+  }
+  return sqlValue(value);
+}
+
 // ---- DB Operations ----
 
 async function insertHistory(params: InsertHistoryParams): Promise<void> {
@@ -96,7 +103,8 @@ async function insertHistory(params: InsertHistoryParams): Promise<void> {
 
 async function getRecentHistory(params: GetRecentHistoryParams): Promise<BrowsingHistoryEntry[]> {
   return collectRows(
-    `SELECT * FROM browsing_history ORDER BY visited_at DESC LIMIT ${params.limit} OFFSET ${params.offset};`
+    `SELECT * FROM browsing_history ORDER BY visited_at DESC
+     LIMIT ${sqlNonNegativeInteger(params.limit)} OFFSET ${sqlNonNegativeInteger(params.offset)};`
   );
 }
 
@@ -110,7 +118,7 @@ async function markSynced(params: MarkSyncedParams): Promise<void> {
   if (params.ids.length === 0) return;
   const idList = params.ids.map((id) => sqlValue(id)).join(',');
   await execQuery(
-    `UPDATE browsing_history SET synced_at = ${params.timestamp} WHERE id IN (${idList});`
+    `UPDATE browsing_history SET synced_at = ${sqlNonNegativeInteger(params.timestamp)} WHERE id IN (${idList});`
   );
 }
 
@@ -135,8 +143,8 @@ async function insertSyncedEntries(params: InsertSyncedEntriesParams): Promise<n
 
 async function updateDuration(params: UpdateDurationParams): Promise<void> {
   await execQuery(
-    `UPDATE browsing_history SET duration_seconds = ${params.durationSeconds}
-     WHERE url = ${sqlValue(params.url)} AND visited_at = ${params.visitedAt};`
+    `UPDATE browsing_history SET duration_seconds = ${sqlNonNegativeInteger(params.durationSeconds)}
+     WHERE url = ${sqlValue(params.url)} AND visited_at = ${sqlNonNegativeInteger(params.visitedAt)};`
   );
 }
 

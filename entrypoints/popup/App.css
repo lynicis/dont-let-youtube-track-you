@@ -850,7 +850,7 @@
   margin: 0 0 10px;
 }
 
-.license__plans {
+.license__upgrade {
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -858,21 +858,9 @@
   margin-bottom: 10px;
 }
 
-.license__plan-info {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-
-.license__plan-or {
+.license__billing-period {
   font-size: 11px;
-  color: var(--text-muted);
-}
-
-.license__plan-price {
-  font-size: 14px;
-  font-weight: 700;
-  color: var(--text-primary);
+  color: var(--text-secondary);
 }
 
 .license__btn--upgrade {

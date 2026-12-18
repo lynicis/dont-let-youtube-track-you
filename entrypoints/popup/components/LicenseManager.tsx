@@ -83,8 +83,10 @@ export function LicenseManager() {
   };
 
   const handleOpenCheckout = async () => {
+    setError(null);
     try {
-      await browser.runtime.sendMessage({ type: 'open-checkout' });
+      const res = await browser.runtime.sendMessage({ type: 'open-checkout' });
+      if (!res?.ok) setError(res?.error ?? 'Could not open Polar checkout.');
     } catch (err) {
       setError(String(err));
     }
@@ -102,13 +104,13 @@ export function LicenseManager() {
 
   return (
     <div className="license">
-      {error && <div className="license__msg license__msg--error">{error}</div>}
+      {error && <div className="license__msg license__msg--error" role="alert">{error}</div>}
       {success && <div className="license__msg license__msg--success">{success}</div>}
 
       {/* Status badge */}
       <div className="license__status">
         <span className={`license__badge license__badge--${isActive ? 'pro' : 'free'}`}>
-          {isActive ? `Pro Sync (${license?.tier})` : 'Free Plan'}
+          {isActive ? 'Pro Sync (yearly)' : 'Free Plan'}
         </span>
       </div>
 
@@ -120,12 +122,8 @@ export function LicenseManager() {
           </p>
 
           {/* Pricing & upgrade */}
-          <div className="license__plans">
-            <div className="license__plan-info">
-              <span className="license__plan-price">$5/year</span>
-              <span className="license__plan-or">or</span>
-              <span className="license__plan-price">$15 lifetime</span>
-            </div>
+          <div className="license__upgrade">
+            <span className="license__billing-period">Billed yearly. See price at checkout.</span>
             <button
               className="license__btn license__btn--primary license__btn--upgrade"
               onClick={handleOpenCheckout}
@@ -146,12 +144,12 @@ export function LicenseManager() {
             </button>
           ) : (
             <div className="license__activation">
-              <label className="license__label">License Key</label>
+              <label className="license__label" htmlFor="pro-sync-license">License Key</label>
               <div className="license__input-row">
                 <input
                   className="license__input"
+                  id="pro-sync-license"
                   type="text"
-                  placeholder="XXXXXXXX-XXXX-XXXX-XXXX-XXXXXXXXXXXX"
                   value={licenseInput}
                   onChange={(e) => setLicenseInput(e.target.value)}
                 />
@@ -184,11 +182,9 @@ export function LicenseManager() {
           <p className="license__info">
             Pro Sync is active. Unlimited device sync enabled.
           </p>
-          {license?.expiresAt && (
+          {license.expiresAt && (
             <p className="license__expires">
-              {license.tier === 'yearly'
-                ? `Renews: ${new Date(license.expiresAt).toLocaleDateString()}`
-                : 'Lifetime access'}
+              Renews: {new Date(license.expiresAt).toLocaleDateString()}
             </p>
           )}
           <button

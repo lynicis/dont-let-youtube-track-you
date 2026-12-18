@@ -1,10 +1,11 @@
 import { defineConfig } from 'wxt';
+import { getPolarApiOrigin } from './supabase/functions/_shared/polar-license-client';
 
 // See https://wxt.dev/api/config.html
 export default defineConfig({
   modules: ['@wxt-dev/module-react'],
   vite: () => ({
-    envPrefix: ['SUPABASE_', 'LEMONSQUEEZY_'],
+    envPrefix: ['SUPABASE_', 'POLAR_PUBLIC_'],
   }),
   manifest: ({ browser }) => ({
     name: '__MSG_extName__',
@@ -17,7 +18,12 @@ export default defineConfig({
       // offscreen API is Chrome-only; Firefox/Safari don't have or need it
       ...(browser === 'firefox' ? [] : ['offscreen']),
     ],
-    host_permissions: ['https://*.supabase.co/*', 'https://api.lemonsqueezy.com/*'],
+    host_permissions: [
+      'https://*.supabase.co/*',
+      ...(process.env.POLAR_PUBLIC_ORGANIZATION_ID
+        ? [`${getPolarApiOrigin(process.env.POLAR_PUBLIC_ENVIRONMENT)}/*`]
+        : []),
+    ],
     content_security_policy: {
       extension_pages:
         "script-src 'self' 'wasm-unsafe-eval'; object-src 'self'",
